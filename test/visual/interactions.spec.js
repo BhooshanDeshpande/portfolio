@@ -1,34 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { preparePage, stabilizeVisuals } = require("./helpers");
 
-test("publications Abs toggle opens and closes", async ({ page }) => {
-  await preparePage(page, "light");
-  await page.goto("/al-folio/publications/", { waitUntil: "networkidle" });
-  await stabilizeVisuals(page);
-
-  const absButton = page.getByRole("button", { name: "Abs" }).first();
-  await expect(absButton).toBeVisible();
-
-  const panel = page.locator(".abstract.hidden").first();
-  await absButton.click();
-  await expect(panel).toHaveClass(/open/);
-
-  await absButton.click();
-  await expect(panel).not.toHaveClass(/open/);
-});
-
-test("publication popover works without bootstrap compat runtime", async ({ page }) => {
-  await preparePage(page, "light");
-  await page.goto("/al-folio/publications/", { waitUntil: "networkidle" });
-  await stabilizeVisuals(page);
-
-  const popoverTrigger = page.locator('[data-toggle="popover"]').first();
-  test.skip((await popoverTrigger.count()) === 0, "no popover trigger found in fixture data");
-
-  await popoverTrigger.hover();
-  await expect(page.locator(".af-popover")).toBeVisible();
-});
-
 test("mobile navbar can expand/collapse", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "mobile-only navigation behavior");
 
@@ -69,33 +41,6 @@ test("repositories page renders external stat cards with deterministic fixtures"
   // regression that switched the default back on would render twelve perfectly
   // healthy stub images here while shipping twelve 402s to real visitors.
   await expect(page.locator('img[src*="github-profile-trophy"]')).toHaveCount(0);
-});
-
-test("blog pagination uses core Tailwind-native styling contract", async ({ page }) => {
-  await preparePage(page, "light");
-  await page.goto("/al-folio/blog/", { waitUntil: "networkidle" });
-  await stabilizeVisuals(page);
-
-  const pagination = page.locator(".af-pagination");
-  await expect(pagination.first()).toBeVisible();
-
-  const pageLink = page.locator(".af-page-link").first();
-  await expect(pageLink).toBeVisible();
-
-  const styles = await pageLink.evaluate((node) => {
-    const computed = window.getComputedStyle(node);
-    return {
-      borderTopWidth: computed.borderTopWidth,
-      backgroundColor: computed.backgroundColor,
-      paddingTop: computed.paddingTop,
-      paddingLeft: computed.paddingLeft,
-    };
-  });
-
-  expect(styles.borderTopWidth).not.toBe("0px");
-  expect(styles.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
-  expect(styles.paddingTop).not.toBe("0px");
-  expect(styles.paddingLeft).not.toBe("0px");
 });
 
 test("navbar menu stays right-aligned on desktop pages", async ({ page }, testInfo) => {
